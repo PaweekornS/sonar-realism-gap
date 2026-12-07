@@ -277,3 +277,99 @@ KID (Inception) / C2ST AUC. v1 and speckle sets are ratio 1 (hundreds of objects
 - The most realistic generator (lowest KID in every domain) does not help, and at ratio 1 it is the worst or tied-worst method. vs naive: Mine ×1 −.099 (p=.02); others n.s. vs diffusion v1: no significant difference except Cylinder2 ×0.25 (+.027, p=.04).
 - mAP50-95 agrees (Mine −.148 and AquaScan −.055 vs baseline, p ≤ .01).
 - **Conclusion: phase-1 realism gains (KID .028→.010 on Cylinder2) bought no detection gain.** This strengthens the paper's central claim: realism, as measured, does not predict utility.
+
+## Phase 3: error analysis (started 2026-12-04)
+
+Agreed with the user: no more generator work; explain why realism does not buy detection.
+
+1. **Precision / recall** (`tools/pr_breakdown.py`, existing runs, 100% real). The loss is mostly recall,
+   not false positives. Mine: post ×1 P −.197 (p=.02), R −.133; v1 ×1 R −.141 (p<.01); GAN ×1 R −.100
+   (p<.01). AquaScan: v1 ×1 R −.055 (p=.02), P unchanged. Cylinder2: precision tends up (post ×0.25 +.146,
+   p=.03), recall flat. So synthetic objects make the detector miss real objects rather than invent new ones.
+   Caveat: Ultralytics P/R are at one confidence threshold.
+2. **Detector-space realism + novelty** (`tools/error_analysis.py`): KID/PRDC on RoI-pooled YOLO11n neck
+   features (P3, P4) of a real-only detector vs Inception; nearest-train-object distance relative to real
+   val. Job list `p3_err.txt`, after the baselines.
+3. **Cross-test** (`p3_train.txt`, job 6760842): baselines s0-s2 retrained to get weights (old run dirs are
+   gone; original baseline JSONs backed up in `results/_p3_baseline_backup/` on LANTA) and synth-only
+   training for naive, v1, GAN, post (3 seeds, ratio 1). Smoke test of the analysis: 6760843.
+
+### Phase 3 additions (2026-12-04, user decisions)
+- Main table/slides: Copy-paste (reference), Physics-aware (`box-sea-mirror-range`, all steps but blend),
+  GAN, Diffusion + post. Plain diffusion moves to the ablation sentence. Detector results shown as raw
+  mAP50 ± std with * (no deltas); figures redrawn as raw per-domain panels.
+- Physics-aware at 100% real had never been run: sets s0-s4 (CPU 6760896), 15 runs (6760897), realism (6760898).
+- Fairness: GAN gets the same speckle + highlight post-processing as diffusion (`inpaint-gan-speckle-hl`):
+  post + realism 6760899, 30 runs ×1/×0.25 (6760900).
+
+### Phase 3 results (2026-12-05/06)
+- Retrained baselines s0-s2 reproduce the original JSONs exactly (deterministic); originals kept.
+- Full data, mAP50 (Cyl/Aqua/Mine): physics-aware .546/.739/.373*; GAN + post .522/.728*/.383*
+  (raw GAN .440*/.755/.371*). No method beats real only.
+- Realism: GAN + post KID .005/.006/.013; physics-aware .026/.028/.009.
+- Operating points (`tools/operating_point.py`, s0-2): on AquaScan and Mine every synthetic method has lower
+  max recall (Aqua .90-.91 vs .96; Mine .74-.78 vs .85) and lower precision at R .5/.6/.7. Cylinder2:
+  physics-aware slightly higher max recall (.92 vs .87), 49 test images, not conclusive.
+- Error analysis (`tools/error_analysis.py`, s0): no copying (novelty > 1, 0 copies), coverage .83-1.00,
+  real-only detector scores generated objects lower than real val (Cyl/Aqua .13-.19 vs .32-.36; Mine similar).
+  Detector-space KID: Aqua post 2.58 vs floor .05 (Inception .004 vs .000); Cyl 3.43 vs .80; Mine .33 vs
+  .35 (no gap: Mine unexplained). Post overshoots sharpness (Aqua 8.0k vs 4.3k, Mine 9.3k vs 6.3k); raw
+  generators are far too smooth.
+- Synth-only (real images replaced by the same images with generated objects): Mine post .213 vs .498.
+- Paper: Why paragraph, abstract, conclusion updated; slides methods/realism/detection/why/next updated.
+- Ops note: compute nodes (incl. gpu-devel) are offline; pytorch-fid Inception weights live in
+  ~/.cache/torch/hub/checkpoints on LANTA and must be re-downloaded from the transfer node if deleted.
+
+### Reconstruction of the four final methods (2026-12-07)
+
+`tools/reconstruction.py` (jobs 6766103, 6766104). Each real val object is replaced and the box compared
+with the original. GAN and diffusion redraw it, then get speckle + highlight. Copy-paste inserts a random
+same-class train object resized to the box. Physics-aware inserts the same-class train object with the
+nearest normalised range. Mean over the three domains (SSIM / PSNR / LPIPS):
+copy-paste .044 / 10.2 / .391, physics-aware .095 / 12.1 / .334, GAN .098 / 13.4 / .259, diffusion .061 / 12.6 / .279.
+Physics-aware SSIM is driven by Mine (.190): range-matched objects look like the masked one there.
+
+- The GAN v1 checkpoint (`inpaint_gan/all_s0_p100`) was lost in the scratch deletion. It was retrained with
+  the same configuration (vanilla, L1 100, 20k steps; 1.5 h) for reconstruction only. All other GAN numbers
+  come from the original synthetic sets.
+- LPIPS needs `alexnet-owt-7be5be79.pth` in `~/.cache/torch/hub/checkpoints` (download on the transfer node).
+
+User decisions (2026-12-06):
+- Realism metrics are reported as the mean over the three datasets. Per-dataset values go to the appendix
+  (`paper/figs/table_realism_domain.tex`; slides `appx-c2`, `appx-aqua`, `appx-mine`).
+- Method names are "GAN" and "Diffusion". The post-processing is stated once in Methods; "raw" marks the
+  ablation.
+- Slides: one sample grid per class, preceded by a full-image page and a zoomed real-object page.
+- Precision / recall / density / coverage are inspection metrics only (user, 2026-12-07). They are
+  not in the main realism table, the paper text or the main slides. They stay in the per-domain
+  appendix table. The ablation table reports KID only.
+
+### Reconstruction sanity check (2026-12-07)
+
+The user asked why box SSIM / PSNR are so low. `tools/recon_sanity.py` (CPU job 6768800) computes
+reference values on real val boxes with the same code. Mean over the three domains (SSIM / PSNR):
+identity 1.0 / inf, the box with seabed-level speckle only .58 / 16.4, another real val object of the same
+class .044 / 10.4, plain seabed next to the box .030 / 11.8. The metric code is correct. The values are low
+because they are measured inside the box only, and no method tries to redraw the same object; even a
+different *real* object scores as low as copy-paste.
+
+### Whole-image realism (2026-12-07)
+
+User decision: the realism table is labelled as measured on the area of interest (crops around each
+object), and a second table measures the same metrics on whole images. Paper: one sentence in the main
+text plus the table in an appendix (`paper/figs/table_realism_image.tex`). Slides: page `realism-image`.
+
+`tools/realism_image.py` (FID / KID / CMMD of full synthetic images that have an added object vs. full real
+val images, 512 px) and the `image_*` keys of `tools/reconstruction.py` (the whole image with one object
+replaced; LPIPS at 512 px). Jobs 6768826, 6768848, 6768852. Mean over the three domains
+(FID / KID / CMMD / SSIM / PSNR / LPIPS):
+real train 50.0 / .000 / .001; copy-paste 58.2 / .004 / .050 / .997 / 38.8 / .007;
+physics-aware 55.0 / .003 / .027 / .998 / 40.7 / .005; GAN 55.1 / .001 / .019 / .992 / 38.7 / .006;
+diffusion 54.9 / .002 / .024 / .992 / 37.9 / .006.
+Objects cover under 0.1% of the pixels, so every method scores SSIM >= .99 and a KID within one std
+(~.002) of real train. Only FID still separates copy-paste (58.2) from the rest (~55). This is why the
+area of interest is the main measure.
+
+- Mine diffusion OOM'd when 3 lines shared one GPU; rerun alone (PACK 1).
+- Pitfall: box LPIPS must upsample with bilinear (`cv2.resize` default). Switching to `INTER_AREA` for all
+  sizes changed box LPIPS by up to +.03; `INTER_AREA` is used only to downsample whole images.
