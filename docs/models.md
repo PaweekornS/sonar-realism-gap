@@ -1,53 +1,9 @@
-# Data and models
+# Models
 
-Where every dataset and pretrained model comes from, and how this project uses it. Storage paths on
-LANTA are defined in [synth/paths.py](../synth/paths.py): `SCRATCH` for data, and `ARTIFACTS` for trained
-models.
+Where every pretrained model comes from, and how this project trains and uses it. Trained models are
+stored under `ARTIFACTS` (see [synth/paths.py](../synth/paths.py)). Dataset sources are in [data.md](data.md).
 
-## Datasets
-
-All three are full-swath side-scan sonar. Each dataset is trained and reported separately. Images are
-converted to single-channel intensity `max(R, G, B)`, because sonar colour is only a display palette.
-`scripts/prepare_data.py` builds them. Split files and nested low-data subsets (5 seeds) are in
-[data/splits/](../data/splits/).
-
-| Dataset | Source | License | Classes | Images used |
-| --- | --- | --- | --- | --- |
-| Cylinder2 | [Roboflow Universe, `cylider2` v1](https://universe.roboflow.com/yang-1nc1y/cylider2-85fip) | CC BY 4.0 | cylinder, manta | 478 |
-| Mine detection | [figshare 24574879](https://figshare.com/articles/dataset/_i_Side-scan_sonar_imaging_for_Mine_detection_i_/24574879) | see source | MILCO, NOMBO | 754 |
-| AquaScan-1K | [Zenodo 18771165](https://zenodo.org/records/18771165) | MIT | human | 1032 |
-
-### Cylinder2
-
-- Roboflow export of 2025-06-08, YOLO format.
-- Raw ids 0 (`cylider`, val/test only) and 1 (`cylinder`, train only) are the same object, so they are
-  merged into `cylinder`. Raw id 2 is `manta`.
-- Uses the official train/val/test split. Train images that are near-duplicates of val/test images are
-  removed.
-- The box covers the highlight plus the short attached shadow.
-
-### Mine detection
-
-- Six zips, one per survey year, all MD5-verified. Downloaded on 2026-11-12. The source also ships the
-  authors' YOLOv4 configuration and weights, which are not used here.
-- Images come at 416² and 1024². 416 of the 584 images at 416² are downscaled copies of 1024² images
-  (pHash distance ≤ 6, identical labels) and are dropped, so they cannot leak into test.
-- Split: random with a fixed seed, stratified by class and by empty images, pHash dedup before splitting
-  (531 train / 113 val / 110 test). All empty images are kept.
-- The box covers the object highlight only; the long cast shadow is outside it.
-
-### AquaScan-1K
-
-- Fishfinder screenshots with UI overlays (depth, GPS, menu, scale bars). The UI is kept, because cropping
-  it would lose 9–20% of the boxes. A UI mask is detected for each image, and synthetic objects never
-  overlap it.
-- One source PNG is truncated (`9bf66ea1-Screenshot_2025-08-03_15.08.49.png`) and is skipped.
-- Split: random with a fixed seed, stratified, pHash dedup. There are no empty images.
-- The box covers the highlight plus the short attached shadow.
-
-## Models
-
-### Detectors
+## Detectors
 
 | Model | Source | Use |
 | --- | --- | --- |
@@ -58,7 +14,7 @@ converted to single-channel intensity `max(R, G, B)`, because sonar colour is on
 All three are COCO-pretrained and trained with `scripts/train.py` at `imgsz=1024`, for 3,200 optimizer
 steps in every config. Ultralytics repeats the grey channel to 3, so COCO weights still apply.
 
-### Generators
+## Generators
 
 Both generators inpaint a masked box. One generator of each type is trained on the full train splits of all
 three datasets, conditioned on (dataset, class).
@@ -75,13 +31,13 @@ three datasets, conditioned on (dataset, class).
 - The GAN checkpoint was lost when scratch files were deleted, and it was retrained with the same
   configuration (see [experiments.md](experiments.md)).
 
-### Object-vs-seabed judge
+## Object-vs-seabed judge
 
 ResNet18 with ImageNet weights ([torchvision](https://pytorch.org/vision/stable/models/generated/torchvision.models.resnet18.html)), fine-tuned by `scripts/train_judge.py`.
 During generation it rejects objects that look like plain seabed. It is calibrated to 90% recall on real val
 objects.
 
-### Feature extractors for realism metrics
+## Feature extractors for realism metrics
 
 | Metric | Network | Source |
 | --- | --- | --- |
