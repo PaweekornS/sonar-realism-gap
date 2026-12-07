@@ -36,3 +36,9 @@ results/
 HANDOFF.md
 remake_requirements.md
 IGARSS_REQUIREMENTS.md
+
+# browser automation output, logs, secrets
+.playwright-mcp/
+*.log
+.env
+.env.*

@@ -38,3 +38,26 @@ source metadata gave them.
    - Near-duplicate leakage.
    - Detector strength: our gains on YOLO11s vanished on YOLO11n (logged 2026-11-25), so the detector matters.
 3. Our copy-paste result (real object pixels, still no gain at full data) is the strongest answer to "your generator is just worse".
+
+## Checked against the full texts (2026-12-07)
+
+**Yang & Zhang 2026** (MDPI htm, read in part; numbers beyond the abstract come from a summary of the rest
+and should be checked against the PDF before quoting):
+- 1,915 real images (1,340 / 383 / 192), classes body, plane, ship. Dataset name, native image size,
+  full-swath vs. crops and object size are not stated. No deduplication reported.
+- FLUX.1 + LoRA (rank 16; 4 and 8 also tried) generates *whole* images; 1,780 screened images added to train
+  only. Labels on generated images checked; screening criteria include shadow plausibility.
+- YOLOv8n, 100 epochs, 640 px, 3 seeds (mean ± std), no significance test. Baseline augmentation not
+  stated; "traditional" augmentation baselines (flip, rotation, intensity) are compared.
+- mAP50 .740 ± .013 -> .858 ± .033; mAP50-95 .399 -> .512. FID 258 / KID .160 for FLUX+LoRA vs 291 / .204
+  for SD1.5+LoRA (reference set unclear). Their KID is ~20x ours.
+
+**Agrawal et al. 2025** (arXiv HTML v1, full text):
+- In-house data, 461 images of cylindrical and conical mines (not the figshare Mine dataset).
+- DDPM / DDIM generate whole images, annotated by hand. Mask R-CNN (segmentation), 200 real + 200 per
+  generator, tested once on 100 new real images; no seeds, std or tests.
+- "AP" is defined as TP / (TP + FP) at an IoU threshold (a precision). The ~60% matches AP50:95
+  .399 -> .635. DDIM helps more than DDPM despite worse FID/KID, which the authors attribute to noise
+  acting as a regulariser.
+
+Paper text (Related work) now states these differences instead of the TODO.

@@ -164,7 +164,7 @@ DIST = [("fid", ".1f"), ("kid", ".3f"), ("cmmd", ".3f"), ("precision", ".2f"), (
 def realism_rows(realism, domains):
     """[(set, distribution metrics, reconstruction (SSIM, PSNR, LPIPS) or None)], each the mean over `domains`."""
     rows = []
-    for name, prefix in [("Real train", "real-train")] + [(v[0], f"{v[1]}__s0_p100") for v in METHODS.values()]:
+    for name, prefix in [(v[0], f"{v[1]}__s0_p100") for v in METHODS.values()]:
         dist, rec = [], []
         for d in domains:
             f = Path(realism) / f"{d}__{prefix}.json"
@@ -217,7 +217,7 @@ def realism_image_rows(realism, domains):
     """Whole-image counterpart of realism_rows: FID/KID/CMMD of full images (tools/realism_image.py) and
     reconstruction on the full image (image_* keys of <domain>__recon4.json), mean over `domains`."""
     rows = []
-    for name, prefix in [("Real train", "real-train")] + [(v[0], v[1]) for v in METHODS.values()]:
+    for name, prefix in [(v[0], v[1]) for v in METHODS.values()]:
         dist, rec = [], []
         for d in domains:
             f = Path(realism) / f"{d}__image__{prefix}.json"

@@ -7,11 +7,11 @@ stored under `ARTIFACTS` (see [synth/paths.py](../synth/paths.py)). Dataset sour
 
 | Model | Source | Use |
 | --- | --- | --- |
-| YOLO11n (`yolo11n.pt`) | [Ultralytics YOLO11](https://docs.ultralytics.com/models/yolo11/) | main detector |
-| YOLO11s (`yolo11s.pt`) | [Ultralytics YOLO11](https://docs.ultralytics.com/models/yolo11/) | early runs; 11n beat it at 25% real data |
-| RT-DETR-l (`rtdetr-l.pt`) | [Ultralytics RT-DETR](https://docs.ultralytics.com/models/rtdetr/) | second detector |
+| YOLO11n (`yolo11n.pt`) | [Ultralytics YOLO11](https://docs.ultralytics.com/models/yolo11/) | the detector for every reported result |
+| YOLO11s (`yolo11s.pt`) | [Ultralytics YOLO11](https://docs.ultralytics.com/models/yolo11/) | early runs only; 11n beat it at 25% real data in every domain, so all comparisons were redone on 11n |
 
-All three are COCO-pretrained and trained with `scripts/train.py` at `imgsz=1024`, for 3,200 optimizer
+RT-DETR-l was planned as a second detector, but it was never run; `scripts/train.py` still accepts it.
+Both YOLO models are COCO-pretrained and trained with `scripts/train.py` at `imgsz=1024`, for 3,200 optimizer
 steps in every config. Ultralytics repeats the grey channel to 3, so COCO weights still apply.
 
 ## Generators
