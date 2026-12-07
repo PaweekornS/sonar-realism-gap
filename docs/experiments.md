@@ -373,3 +373,31 @@ area of interest is the main measure.
 - Mine diffusion OOM'd when 3 lines shared one GPU; rerun alone (PACK 1).
 - Pitfall: box LPIPS must upsample with bilinear (`cv2.resize` default). Switching to `INTER_AREA` for all
   sizes changed box LPIPS by up to +.03; `INTER_AREA` is used only to downsample whole images.
+
+### Newer diffusion generators (decision 2026-12-07)
+
+The user wants the study to include current models, not only SD 1.5 (2022), so that "a better generator
+would help" can be tested directly. Two more diffusion inpainters are added under the same protocol
+(one LoRA pooled over the three datasets and conditioned on (dataset, class), the same post-processing,
+realism metrics, then detection with 5 seeds at 100% real data):
+
+- SDXL inpainting (`diffusers/stable-diffusion-xl-1.0-inpainting-0.1`).
+- FLUX.1 Fill [dev] (`black-forest-labs/FLUX.1-Fill-dev`, gated; the user accepts the license and logs in on
+  the transfer node).
+
+SD 3.5 was considered and dropped: it has no inpainting checkpoint, and latent-blending inpainting with a
+base model would not be a like-for-like comparison. Estimated cost: 300–450 SHr of the remaining ~800.
+
+#### SDXL run (2026-12-07)
+
+- Code: `scripts/train_inpaint.py --base sdxl|flux`, the base recorded in the LoRA's `meta.json`, which
+  `synth/generators.py` reads to choose the pipeline. SD 1.5 code path unchanged. Base models load from the
+  local snapshot folder (`base_path`), because huggingface_hub 1.x refuses offline loads of an incomplete
+  snapshot (FLUX's single-file checkpoints are not downloaded).
+- Env pitfall: huggingface_hub 2.x (pulled in by a CLI upgrade) breaks transformers 5.3; keep `>=1.3,<2`.
+- Smoke test (6768988, gpu-devel): SDXL at 1024 px, 3.4 s/step (batch 8 as 2 x 4), peak 15.7 GiB;
+  inpainting 2.7 s/object, 9 GiB.
+- User: run SDXL first; FLUX waits (code ready, weights in `SCRATCH/hf`).
+- Training 6768993: rank 16, 6000 steps, lr 1e-4, batch 8, checkpoints every 2000 -> `inpaint_lora/all_s0_p100_sdxl_r16`.
+  Estimated total for SDXL (train, 5-seed generation, post-processing, realism, 30 detection runs):
+  160-180 SHr.

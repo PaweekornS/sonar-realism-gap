@@ -55,14 +55,14 @@ def main():
     ap.add_argument("--real", type=float, required=True)
     ap.add_argument("--count-ratio", type=float, default=1.0)
     ap.add_argument("--model", default="diffusion", choices=["diffusion", "gan"],
-                    help="diffusion: SD1.5-inpainting LoRA; gan: pix2pix generator from train_gan_inpaint.py")
+                    help="diffusion: LoRA on the base model recorded in its meta.json (SD 1.5, SDXL, FLUX.1 Fill); gan: pix2pix generator from train_gan_inpaint.py")
     ap.add_argument("--generator", default="all", choices=["all", "domain"],
                     help="all: the pooled generator (one per type, full train splits of every domain); "
                          "domain: a per-domain generator trained on this (seed, real %%) subset")
     ap.add_argument("--no-verify", action="store_true", help="ablation: keep every generated object")
     ap.add_argument("--verify", default="judge", choices=["judge", "detector"])
-    ap.add_argument("--steps", type=int, default=20)
-    ap.add_argument("--guidance", type=float, default=4.0)
+    ap.add_argument("--steps", type=int, default=None, help="sampling steps (default: per base model)")
+    ap.add_argument("--guidance", type=float, default=None, help="guidance scale (default: per base model)")
     ap.add_argument("--judge-recall", type=float, default=0.9, choices=[0.5, 0.7, 0.8, 0.9],
                     help="judge threshold that accepts this fraction of real val objects; lower is stricter")
     ap.add_argument("--realism-filter", action="store_true",
@@ -102,6 +102,8 @@ def main():
     tag = args.gen_tag or ("all_s0_p100" if args.generator == "all" else f"{args.domain}_s{args.seed}_p{pct}")
     from synth.generators import Inpainter
     gen = Inpainter(args.model, tag, args.ckpt, args.steps, args.guidance, args.seed)
+    if args.model == "diffusion":  # record the values actually used in stats.json
+        args.steps, args.guidance = gen.steps, gen.guidance
     detector = judge = realism = None
     if not args.no_verify and args.verify == "judge":
         from synth.judge import Judge

@@ -9,7 +9,7 @@ result is mirrored back for the port side.
 import cv2
 import numpy as np
 
-RES = 512
+RES = 512            # SD 1.5 and FLUX; SDXL works at 1024 (BASES in scripts/train_inpaint.py)
 CONTEXT = 3.0        # window side = CONTEXT * max(box w, h)
 MIN_WINDOW = 64      # px in the source image
 SHADOW_EXT = 1.0     # mask extends this many box widths towards far range
@@ -30,8 +30,8 @@ def window(box, img_w, img_h):
     return wx, wy, side
 
 
-def mask_in_window(box, win, starboard):
-    """Mask (RES x RES, float 0/1) over the box plus its far-range shadow side, in canonical orientation."""
+def mask_in_window(box, win, starboard, res=RES):
+    """Mask (res x res, float 0/1) over the box plus its far-range shadow side, in canonical orientation."""
     x0, y0, x1, y1 = box
     wx, wy, side = win
     bw = x1 - x0
@@ -41,18 +41,18 @@ def mask_in_window(box, win, starboard):
         mx1 += SHADOW_EXT * bw
     else:
         mx0 -= SHADOW_EXT * bw
-    s = RES / side
-    m = np.zeros((RES, RES), np.float32)
-    ys, ye = int(max(0, (y0 - pad - wy) * s)), int(min(RES, (y1 + pad - wy) * s))
-    xs, xe = int(max(0, (mx0 - wx) * s)), int(min(RES, (mx1 - wx) * s))
+    s = res / side
+    m = np.zeros((res, res), np.float32)
+    ys, ye = int(max(0, (y0 - pad - wy) * s)), int(min(res, (y1 + pad - wy) * s))
+    xs, xe = int(max(0, (mx0 - wx) * s)), int(min(res, (mx1 - wx) * s))
     m[ys:ye, xs:xe] = 1
     return m if starboard else m[:, ::-1].copy()
 
 
-def crop(gray, win, starboard):
-    """Window as a RES x RES uint8 image in canonical orientation."""
+def crop(gray, win, starboard, res=RES):
+    """Window as a res x res uint8 image in canonical orientation."""
     wx, wy, side = win
-    c = cv2.resize(gray[wy:wy + side, wx:wx + side], (RES, RES), interpolation=cv2.INTER_LINEAR)
+    c = cv2.resize(gray[wy:wy + side, wx:wx + side], (res, res), interpolation=cv2.INTER_LINEAR)
     return c if starboard else c[:, ::-1].copy()
 
 
