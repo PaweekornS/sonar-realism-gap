@@ -31,3 +31,8 @@ results/
 
 # paper drafts (kept local)
 /paper/
+
+# internal notes (not for outside readers)
+HANDOFF.md
+remake_requirements.md
+IGARSS_REQUIREMENTS.md

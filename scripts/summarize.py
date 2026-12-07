@@ -19,16 +19,19 @@ def main():
     ap.add_argument("--real", type=float)
     ap.add_argument("--model")
     ap.add_argument("--metric", default="map50")
+    ap.add_argument("--split", default="test", choices=["test", "val"],
+                    help="val for development decisions (runs without val metrics are skipped)")
     args = ap.parse_args()
 
     runs = [json.loads(p.read_text()) for p in (REPO / "results").glob("*.json")]
-    runs = [r for r in runs if (args.real is None or r["real"] == args.real)
+    runs = [r for r in runs if args.split in r and (args.real is None or r["real"] == args.real)
             and (args.model is None or r["model"] == args.model)]
     cells = defaultdict(dict)  # (domain, real, model) -> config -> {seed: value}
     for r in runs:
         cfg = (r["synth_dir"] + (f"x{r['ratio']:g}" if r["synth"] != "none" else "")
-               + ("/ONLY" if r.get("synth_only") else "") + f"/aug{r['aug']}")
-        cells[(r["domain"], r["real"], r["model"])].setdefault(cfg, {})[r["seed"]] = r["test"][args.metric]
+               + ("/ONLY" if r.get("synth_only") else "")
+               + ("/PRE" if r.get("schedule") == "pretrain" else "") + f"/aug{r['aug']}")
+        cells[(r["domain"], r["real"], r["model"])].setdefault(cfg, {})[r["seed"]] = r[args.split][args.metric]
 
     for key in sorted(cells):
         print(f"\n== {key[0]}  real={key[1]}  model={key[2]}  metric={args.metric}")
@@ -36,9 +39,9 @@ def main():
         for cfg, by_seed in sorted(cfgs.items()):
             v = np.array(list(by_seed.values()))
             print(f"  {cfg:28s} n={len(v)}  {v.mean():.3f} ± {v.std(ddof=1) if len(v) > 1 else 0:.3f}")
-        ours = [c for c in cfgs if c.startswith("ours")]
-        for o in ours:
-            for base in [c for c in cfgs if not c.startswith("ours")]:
+        base = "none/augon"  # every config against config 2 (real + standard augmentation)
+        for o in [c for c in cfgs if c != base and base in cfgs]:
+            if True:
                 seeds = sorted(set(cfgs[o]) & set(cfgs[base]))
                 if len(seeds) >= 2:
                     a = np.array([cfgs[o][s] for s in seeds])

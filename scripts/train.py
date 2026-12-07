@@ -72,7 +72,7 @@ def synth_images(domain, synth, real, seed, ratio, n_real):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--domain", choices=list(NAMES), required=True)
-    ap.add_argument("--real", type=float, default=1.0, choices=[0.1, 0.25, 0.5, 1.0])
+    ap.add_argument("--real", type=float, default=1.0, choices=[0.05, 0.1, 0.15, 0.25, 0.5, 1.0])
     ap.add_argument("--synth", default="none", help="none | naive | ours | box-<steps> (synth folder name)")
     ap.add_argument("--ratio", type=float, default=1.0)
     ap.add_argument("--aug", default="on", choices=["on", "off"])
@@ -145,18 +145,20 @@ def main():
                              cache="ram", verbose=False, **aug)
         weights = str(run_dir / tag / "weights" / "last.pt")  # the next stage starts from this one
     best = run_dir / "train" / "weights" / "best.pt"  # selected on real val, final stage only
-    test = Model(str(best)).val(
-        data=str(data_yaml), split="test", imgsz=args.imgsz, batch=args.batch, project=str(run_dir),
-        name="test", exist_ok=True, plots=False, verbose=False)
+    def evaluate(split):
+        box = Model(str(best)).val(
+            data=str(data_yaml), split=split, imgsz=args.imgsz, batch=args.batch, project=str(run_dir),
+            name=split, exist_ok=True, plots=False, verbose=False).box
+        return {"map50_95": box.map, "map50": box.map50, "precision": box.mp, "recall": box.mr,
+                "per_class": {NAMES[args.domain][c]: {"map50_95": float(box.maps[c])}
+                              for c in range(len(NAMES[args.domain]))}}
 
-    box = test.box
     result = {
         "run_id": run_id, **vars(args), "synth_dir": synth_name,
         "n_real": len(real), "n_synth": len(synth),
         "steps": args.epochs * math.ceil(args.epoch_images / args.batch),
-        "test": {"map50_95": box.map, "map50": box.map50, "precision": box.mp, "recall": box.mr,
-                 "per_class": {NAMES[args.domain][c]: {"map50_95": float(box.maps[c])}
-                               for c in range(len(NAMES[args.domain]))}},
+        "test": evaluate("test"),
+        "val": evaluate("val"),  # for development decisions; the paper reports test
         "train_seconds": round(time.time() - t0),
     }
     out = REPO / "results" / f"{run_id}.json"
