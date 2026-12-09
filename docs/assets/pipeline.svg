@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1280 480" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="pipeline-title pipeline-desc" id="pipeline-root">
+    <title id="pipeline-title">Synthetic SSS data pipeline</title>
+    <desc id="pipeline-desc">Real side-scan sonar data feeds four synthetic-object methods; generator output passes a judge and post-processing, and every synthetic set is scored for realism and for detection utility.</desc>
+    <defs>
+      <style>@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;family=Noto+Serif:ital@0;1&amp;family=Noto+Sans+KR:wght@400;500;600&amp;family=Noto+Serif+KR:wght@400&amp;family=Noto+Sans+TC:wght@400;500;600&amp;family=Noto+Serif+TC:wght@400&amp;display=swap');
+      #pipeline-root { font-family: 'Geist', system-ui, sans-serif; color: #2d3142; }
+      #pipeline-root .diagram-container { width: 100%; overflow-x: auto; }
+      #pipeline-root .diagram-container { overflow-x: visible; }
+      #pipeline-root .name { font-family: 'Geist', system-ui, sans-serif; font-weight: 600; font-size: 14px; fill: #2d3142; }
+      #pipeline-root .sub { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; fill: #4f5d75; }
+      #pipeline-root .step { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500;
+                letter-spacing: .14em; fill: #4f5d75; }
+      #pipeline-root .wire { fill: none; stroke: #4f5d75; stroke-width: 1.2; }
+      #pipeline-root .note { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 18px; fill: #eb6c36; }
+      #pipeline-root .box { fill: #ffffff; stroke: rgba(45,49,66,0.55); stroke-width: 1; }
+      #pipeline-root .soft { fill: #ececec; stroke: rgba(45,49,66,0.35); stroke-width: 1; stroke-dasharray: 4,3; }</style>
+      <marker id="pipeline-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+      <marker id="pipeline-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#eb6c36"/></marker>
+      <pattern id="pipeline-dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r="0.9" fill="#2d3142" fill-opacity="0.10"/></pattern>
+      <style>
+        .name { font-family: 'Geist', system-ui, sans-serif; font-weight: 600; font-size: 14px; fill: #2d3142; }
+        .sub  { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; fill: #4f5d75; }
+        .step { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; font-weight: 500;
+                letter-spacing: .14em; fill: #4f5d75; }
+        .wire { fill: none; stroke: #4f5d75; stroke-width: 1.2; }
+        .note { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-size: 18px; fill: #eb6c36; }
+        .box  { fill: #ffffff; stroke: rgba(45,49,66,0.55); stroke-width: 1; }
+        .soft { fill: #ececec; stroke: rgba(45,49,66,0.35); stroke-width: 1; stroke-dasharray: 4,3; }
+      </style>
+    </defs>
+
+    <rect width="1280" height="480" fill="#f5f5f5"/>
+    <rect width="1280" height="480" fill="url(#pipeline-dots)" opacity="0.55"/>
+
+    <!-- step headers -->
+    <text class="step" x="128" y="56" text-anchor="middle">01 · DATA</text>
+    <text class="step" x="388" y="56" text-anchor="middle">02 · SYNTHESIZE</text>
+    <text class="step" x="628" y="56" text-anchor="middle">03 · FILTER</text>
+    <text class="step" x="868" y="56" text-anchor="middle">04 · SETS</text>
+    <text class="step" x="1128" y="56" text-anchor="middle">05 · EVALUATE</text>
+
+    <!-- arrows first -->
+    <path class="wire" d="M216,244 H256"/>
+    <path class="wire" d="M256,120 V384"/>
+    <path class="wire" d="M256,120 H296" marker-end="url(#pipeline-arrow)"/>
+    <path class="wire" d="M256,208 H296" marker-end="url(#pipeline-arrow)"/>
+    <path class="wire" d="M256,296 H296" marker-end="url(#pipeline-arrow)"/>
+    <path class="wire" d="M256,384 H296" marker-end="url(#pipeline-arrow)"/>
+
+    <path class="wire" d="M476,120 H860 Q868,120 868,128 V192" marker-end="url(#pipeline-arrow)"/>
+    <path class="wire" d="M476,208 H776" marker-end="url(#pipeline-arrow)"/>
+    <path class="wire" d="M476,296 H536" marker-end="url(#pipeline-arrow)"/>
+    <path class="wire" d="M476,384 H536" marker-end="url(#pipeline-arrow)"/>
+    <path class="wire" d="M716,276 H776" marker-end="url(#pipeline-arrow)"/>
+
+    <path class="wire" d="M956,220 H980 Q988,220 988,212 V176 Q988,168 996,168 H1012" marker-end="url(#pipeline-arrow)"/>
+    <path class="wire" d="M956,268 H980 Q988,268 988,276 V312 Q988,320 996,320 H1012" marker-end="url(#pipeline-arrow-accent)" style="stroke:#eb6c36"/>
+
+    <!-- 01 data -->
+    <rect class="box" x="40" y="192" width="176" height="104" rx="6"/>
+    <text class="name" x="56" y="220">Real SSS images</text>
+    <text class="sub" x="56" y="240">Cylinder2 · Mine</text>
+    <text class="sub" x="56" y="256">AquaScan-1K</text>
+    <text class="sub" x="56" y="280">gray · dedup · split</text>
+
+    <!-- 02 methods -->
+    <rect class="box" x="296" y="92" width="180" height="56" rx="6"/>
+    <text class="name" x="312" y="116">Copy-paste</text>
+    <text class="sub" x="312" y="134">random box, hard paste</text>
+    <rect class="box" x="296" y="180" width="180" height="56" rx="6"/>
+    <text class="name" x="312" y="204">Physics-aware</text>
+    <text class="sub" x="312" y="222">sea · shadow · range</text>
+    <rect class="box" x="296" y="268" width="180" height="56" rx="6"/>
+    <text class="name" x="312" y="292">GAN inpainting</text>
+    <text class="sub" x="312" y="310">pix2pix · box mask</text>
+    <rect class="box" x="296" y="356" width="180" height="56" rx="6"/>
+    <text class="name" x="312" y="380">Diffusion inpainting</text>
+    <text class="sub" x="312" y="398">SD 1.5 + LoRA</text>
+
+    <!-- 03 filter -->
+    <rect class="soft" x="540" y="264" width="176" height="148" rx="6"/>
+    <text class="name" x="556" y="292">Judge + post</text>
+    <text class="sub" x="556" y="312">object judge</text>
+    <text class="sub" x="556" y="328">@ 90% val recall</text>
+    <text class="sub" x="556" y="352">speckle restore</text>
+    <text class="sub" x="556" y="368">highlight match</text>
+
+    <!-- 04 sets -->
+    <rect class="box" x="780" y="196" width="176" height="96" rx="6"/>
+    <text class="name" x="796" y="224">Synthetic sets</text>
+    <text class="sub" x="796" y="244">real + synthetic</text>
+    <text class="sub" x="796" y="260">ratio 1 and 0.25</text>
+    <text class="sub" x="796" y="276">5 seeds × 3 domains</text>
+
+    <!-- 05 evaluate -->
+    <rect class="box" x="1016" y="128" width="224" height="80" rx="6"/>
+    <text class="name" x="1032" y="156">Realism</text>
+    <text class="sub" x="1032" y="176">FID · KID · CMMD</text>
+    <text class="sub" x="1032" y="192">object crops vs real val</text>
+    <rect class="box" x="1016" y="280" width="224" height="80" rx="6" style="stroke:#eb6c36;stroke-width:1.6"/>
+    <text class="name" x="1032" y="308">Utility</text>
+    <text class="sub" x="1032" y="328">YOLO11n · test mAP50</text>
+    <text class="sub" x="1032" y="344">paired t-test vs real only</text>
+
+    <text class="note" x="1128" y="250" text-anchor="middle">more realistic ≠ more useful</text>
+
+    <!-- legend strip -->
+    <line x1="40" y1="436" x2="1240" y2="436" stroke="#2d3142" stroke-opacity="0.12" stroke-width="0.8"/>
+    <line x1="40" y1="460" x2="72" y2="460" class="wire" marker-end="url(#pipeline-arrow)"/>
+    <text class="sub" x="80" y="464">data</text>
+    <rect x="140" y="452" width="28" height="16" rx="3" class="soft"/>
+    <text class="sub" x="176" y="464">generators only</text>
+    <line x1="300" y1="460" x2="332" y2="460" stroke="#eb6c36" stroke-width="1.2" marker-end="url(#pipeline-arrow-accent)"/>
+    <text class="sub" x="340" y="464">headline result</text>
+  </svg>

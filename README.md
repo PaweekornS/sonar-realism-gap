@@ -8,17 +8,26 @@ full-swath SSS datasets, it does not: the most realistic synthetic objects (GAN 
 inpainting) score best on FID/KID, yet every synthetic method, realistic or not, leaves mAP50 at or
 below training on real data alone.
 
+![Pipeline: real SSS images feed four synthetic-object methods; generator output is filtered and
+post-processed; every synthetic set is scored for realism and for detection utility.](docs/assets/pipeline.svg)
+
 ## Findings
 
-| Mean of 3 datasets, area of interest | FID ↓ | KID ↓ | Detection vs real only (mAP50) |
-| --- | --- | --- | --- |
-| Copy-paste | 143.0 | .046 | equal or lower |
-| Physics-aware copy-paste | 111.9 | .021 | equal or lower |
-| GAN | 90.1 | .008 | lower |
-| Diffusion | 93.2 | .009 | lowest |
+| Mean of 3 datasets | FID ↓ | KID ↓ | mAP50 ↑ | Δ vs real only |
+| --- | ---: | ---: | ---: | ---: |
+| Real only (no synthetic data) | – | – | **.610** | – |
+| Copy-paste | 143.0 | .046 | .568 | −.042 |
+| Physics-aware copy-paste | 111.9 | .021 | .553 | −.058 |
+| GAN | **90.1** | **.008** | .544 | −.066 |
+| Diffusion | 93.2 | .009 | .500 | −.111 |
 
-Detection results are means of 5 paired seeds at 100% real data, with YOLO11n. Full tables and
-per-dataset numbers are produced by `tools/figures.py`.
+Bold marks the best value in each column. The most realistic objects (GAN, Diffusion) give the
+lowest mAP50, and no synthetic method beats real data alone.
+
+FID and KID compare synthetic object crops (area of interest) with real val objects. mAP50 is test
+mAP50 of YOLO11n at 100% real data with synthetic images added 1:1, mean of 5 paired seeds, then
+averaged over the 3 datasets. Full tables, per-dataset numbers and paired t-tests are produced by
+`tools/figures.py`.
 
 ## Datasets
 
@@ -58,7 +67,7 @@ scripts/summarize.py           mean ± std per config, paired t-tests by seed
 tools/                         reconstruction metrics, whole-image metrics, figures and tables
 ```
 
-Detectors: YOLO11n (main) and RT-DETR-l, Ultralytics, COCO-pretrained, `imgsz=1024`. The primary
+Detector: YOLO11n, Ultralytics, COCO-pretrained, `imgsz=1024`. The primary
 metric is mAP50; mAP50-95 is reported alongside.
 
 ## Running on Slurm
