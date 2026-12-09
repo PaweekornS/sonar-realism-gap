@@ -125,6 +125,29 @@ recall, placement margin 32 px, then speckle + highlight post-processing.
 - Reading: more realistic, hurts less, still never beats real only. Kept for the defence, not in the paper
   (user, 2026-12-10).
 
+### 2026-12-10: class-aware judge (tried, reverted)
+
+- Question (user): the judge checks object vs seabed only, so a "manta" drawn as a cylinder still passes.
+  Tried a class judge: same ResNet18, softmax over seabed + one output per class, per-class threshold at
+  90% recall on real val objects of that class. Full train split, s0. Cost ≈ 15 GPU-min.
+- **The ResNet18 cannot separate the classes**, even on real objects (64 px crops of 15–30 px objects):
+  - real val objects passing as the *other* class: Cylinder2 cylinder→manta 24%, manta→cylinder 41%;
+    Mine MILCO→NOMBO 72%, NOMBO→MILCO 50%. Argmax accuracy on real val: 64–86%.
+  - seabed FPR at 90% recall rises from 1.0 / 0.5 / 0.2% (binary judge) to 7.7, 5.7 / 12.3, 9.3 / 0.0%
+    (Cyl / Mine / Aqua, per class): splitting the probability pushes thresholds to ≈ .01.
+- Class agreement of the existing sets (argmax = requested class), as a rough reading given the above:
+
+  | | Cyl cylinder / manta | Mine MILCO / NOMBO |
+  | --- | --- | --- |
+  | Real val | 86% / 66% | 64% / 83% |
+  | SD 1.5 | 81% / 87% | 66% / 75% |
+  | GAN | 50% / 74% | 74% / 51% |
+
+  Diffusion is at the real level; GAN is at chance for one class per dataset. AquaScan has one class.
+- **Decision (user):** reverted the code; keep the binary judge and the current sets, no regeneration.
+  Class fidelity stays a limitation: class checking needs a stronger classifier than this small ResNet18.
+  The `*_cls` judges remain in `artifacts/judge/` for reference.
+
 ## Pitfalls
 
 - Jobs submitted with the conda env already active lose cv2; CRLF `.sh` files are rejected. Check logs, not
